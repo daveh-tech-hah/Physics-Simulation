@@ -165,7 +165,7 @@ def restart(pos1=None, pos2=None):   # no positions given = line up on the x axi
         sim["ratio_power"] = None
         ratio_curve.delete()
         set_ratio_text("F_e / F_g vs separation: no ratio here (one of the forces is zero)", "separation (m)")
-    sim["plot_frames"] = 0   # restart = a fresh 5 s of graph
+    sim["plot_frames"] = 0   # restart = a fresh graph
 
 def refresh_ui():
     m1, m2, q1, q2 = properties()
@@ -406,12 +406,17 @@ def update_visuals():
                     + card("F_e / F_g", "N/A" if ratio is None else f"{ratio:.3e}")
                     + card("Time", f"{sim['time']:.3e} s")
                     + card("Energy change (should stay ~0)", f"{change:.1e}") + "\n")
-    # graph: plot for the first 5 s of running only (60 frames a second x 5 = 300), axes stay fixed
-    if sim["running"] and ratio and sim["ratio_power"] is not None and sim["plot_frames"] < 300:
+    # graph: plot until the line reaches the right edge (max 3000 frames = 50 s), axes stay fixed
+    if sim["running"] and ratio and sim["ratio_power"] is not None and sim["plot_frames"] < 3000:
         x = mag(sim["pos2"] - sim["pos1"])/10**sim["x_power"]
-        if ratio_graph.xmin <= x <= ratio_graph.xmax:   # off the edge = don't draw, never move the axis
+        if x >= ratio_graph.xmin and x <= ratio_graph.xmax:   # off the edge = don't draw, never move the axis
             ratio_curve.plot(x, ratio/10**sim["ratio_power"])
-        sim["plot_frames"] += 1
+            sim["plot_frames"] += 1
+        elif x > ratio_graph.xmax:   # just passed the right edge: finish the line exactly at the edge, then stop
+            ratio_curve.plot(ratio_graph.xmax, ratio/10**sim["ratio_power"])
+            sim["plot_frames"] = 3000
+        else:
+            sim["plot_frames"] += 1
 
 def update_simulation():
     if sim["running"]:

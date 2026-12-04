@@ -4,6 +4,9 @@ Compare the gravitational and electric forces between two bodies in VPython and 
 
 Dang Ho, PHYS 2325 Honors Contract, San Jacinto College, Fall 2026
 
+**Play it in your browser (no install):** https://glowscript.org/#/user/dhVpython/folder/MyPrograms/program/forcessim  
+`web_sim.py` is the Web VPython 3.2 version of `forces_sim.py`.
+
 ## Features
 
 - Presets for two protons, a proton and an electron, Earth–Moon, and oppositely charged 1 kg balls.
